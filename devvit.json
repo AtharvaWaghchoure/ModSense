@@ -1,0 +1,134 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "modsense-ai",
+  "server": {
+    "dir": "dist/server",
+    "entry": "index.cjs"
+  },
+  "permissions": {
+    "reddit": {
+      "enable": true,
+      "scope": "moderator"
+    },
+    "redis": true,
+    "http": {
+      "enable": true,
+      "domains": [
+        "generativelanguage.googleapis.com"
+      ]
+    }
+  },
+  "triggers": {
+    "onAppInstall": "/internal/triggers/on-app-install",
+    "onAutomoderatorFilterPost": "/internal/triggers/automod-filter-post",
+    "onAutomoderatorFilterComment": "/internal/triggers/automod-filter-comment",
+    "onCommentSubmit": "/internal/triggers/comment-submit",
+    "onPostSubmit": "/internal/triggers/post-submit",
+    "onModAction": "/internal/triggers/mod-action"
+  },
+  "scheduler": {
+    "tasks": {
+      "weekly_drift_audit": {
+        "endpoint": "/internal/scheduler/drift-audit",
+        "cron": "0 6 * * 1"
+      }
+    }
+  },
+  "settings": {
+    "subreddit": {
+      "gemini_api_key": {
+        "type": "string",
+        "label": "Gemini API key",
+        "helpText": "Generate a free key at https://aistudio.google.com. Each subreddit provides its own key — ModSense will not work until this is set. Note: due to Devvit's settings model, this key is visible to all moderators of this subreddit; treat it like a shared community resource."
+      },
+      "rules_wiki_page": {
+        "type": "string",
+        "label": "Wiki page holding community rules",
+        "helpText": "Path to a wiki page where moderators document community rules. One rule per markdown heading or numbered item works best.",
+        "defaultValue": "modsense/rules"
+      },
+      "enable_triage": {
+        "type": "boolean",
+        "label": "Enable contextual triage on new comments and AutoMod-filtered items",
+        "defaultValue": true
+      },
+      "triage_min_severity": {
+        "type": "select",
+        "label": "Suggest action at or above severity",
+        "helpText": "ModSense will only attach a ModNote when its confidence reaches this level. Suggestions are never auto-applied.",
+        "options": [
+          {
+            "label": "Low (note everything)",
+            "value": "low"
+          },
+          {
+            "label": "Medium (likely violations)",
+            "value": "medium"
+          },
+          {
+            "label": "High (clear violations only)",
+            "value": "high"
+          }
+        ],
+        "defaultValue": "medium"
+      },
+      "enable_drift_audit": {
+        "type": "boolean",
+        "label": "Enable weekly rule-drift audit",
+        "helpText": "Every Monday 06:00 UTC, ModSense compares last week's removals against your rules wiki and writes a report to modsense/drift-report.",
+        "defaultValue": true
+      }
+    }
+  },
+  "menu": {
+    "items": [
+      {
+        "label": "Mop comments",
+        "description": "Remove this comment and all child comments. This might take a few seconds to run.",
+        "location": "comment",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/mop-comment"
+      },
+      {
+        "label": "Mop post comments",
+        "description": "Remove all comments of this post. This might take a few seconds to run.",
+        "location": "post",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/mop-post"
+      },
+      {
+        "label": "Restorative removal",
+        "description": "Remove this comment with a personalized, rule-cited explanation drafted by Gemini.",
+        "location": "comment",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/restorative-remove"
+      },
+      {
+        "label": "Run rule-drift audit now",
+        "description": "Trigger an ad-hoc rule-drift audit and write the report to your wiki.",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/run-drift-audit"
+      },
+      {
+        "label": "Refresh ModSense rules cache",
+        "description": "Re-fetch the configured rules wiki page and rebuild the embeddings cache.",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/refresh-rules"
+      }
+    ]
+  },
+  "forms": {
+    "mopComment": "/internal/form/mop-comment-submit",
+    "mopPost": "/internal/form/mop-post-submit",
+    "restorativeRemove": "/internal/form/restorative-remove-submit"
+  },
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite build --watch"
+  },
+  "dev": {
+    "subreddit": "modsense_ai_dev"
+  }
+}
