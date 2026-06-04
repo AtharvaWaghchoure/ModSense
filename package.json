@@ -18,10 +18,10 @@
     "node": ">=22.2.0"
   },
   "dependencies": {
-    "@devvit/start": "0.13.0",
-    "@devvit/web": "0.13.0",
+    "@devvit/start": "0.13.2",
+    "@devvit/web": "0.13.2",
     "@hono/node-server": "^2.0.3",
-    "devvit": "0.13.0",
+    "devvit": "0.13.2",
     "hono": "4.12.21"
   },
   "devDependencies": {
